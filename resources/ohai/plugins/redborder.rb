@@ -13,7 +13,7 @@ Ohai.plugin(:Redborder) do
     rpms = shell_out('rpm -qa | grep redborder-').stdout
 
     rpms.each_line do |line|
-      r = /redborder-(manager|repo|common|malware|proxy|ips|intrusion)-(.*)\.(noarch)/
+      r = /redborder-(manager|repo|common|malware|proxy|ips|intrusion|mailgateway)-(.*)\.(noarch)/
       m = r.match(line.chomp)
       next unless m
 
