@@ -162,8 +162,11 @@ Ohai.plugin(:Redborder) do
       end
 
       redborder[:kafka] = Mash.new
-      if File.exist?("/tmp/kafka/meta.properties")
-        kafka_configured_id = shell_out('grep "^broker.id=" /tmp/kafka/meta.properties | tr "=" " " | awk "{print $2}"').stdout.chomp
+      # meta.properties is in the log.dir of server.properties (/var/lib/kafka, /tmp/kafka before)
+      kafka_datadir = File.read('/etc/kafka/server.properties')[/^\s*log\.dirs?\s*=\s*([^,\s]+)/, 1] if File.exist?('/etc/kafka/server.properties')
+      kafka_meta = [kafka_datadir, '/var/lib/kafka', '/tmp/kafka'].compact.map { |d| "#{d.chomp('/')}/meta.properties" }.find { |f| File.exist?(f) }
+      if kafka_meta
+        kafka_configured_id = shell_out("grep '^broker.id=' #{kafka_meta} | tr '=' ' ' | awk '{print $2}'").stdout.chomp
       else
         kafka_configured_id = ""
       end
